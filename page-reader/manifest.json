@@ -1,8 +1,8 @@
 {
-  "version": 1,
+  "version": 2,
   "minBuild": 129,
-  "maxBuild": 129,
-  "file": "page-reader-1.js",
+  "maxBuild": 130,
+  "file": "page-reader-2.js",
   "sha256": "4da3b3c062ebde22ca020d9a82a07e11e9ef949f6737b953ad8761e3c51dcbf5",
-  "notes": "First page reading update."
+  "notes": "No changes yet: this checks that updates reach you."
 }
