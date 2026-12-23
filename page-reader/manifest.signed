@@ -1,9 +1,9 @@
-MEUCIQC9n/DTz+00N52TxBc3f7izZ0wjp7tFglOriPkrJg1+sQIgLzV2D78ParuJ94+Ri980EBRwvVb43ApHDkT631wunXs=
+MEUCIGk/g5ePxhg5M9fFJJBceJZNQrS/MTzbaWdLk7Tmk4w7AiEAiqMnK30KK1VkO85mO8RC7JiN1uANQmvIqf19/Nag4ik=
 {
-  "version": 4,
+  "version": 5,
   "minBuild": 129,
-  "maxBuild": 132,
-  "file": "page-reader-4.js",
-  "sha256": "4da3b3c062ebde22ca020d9a82a07e11e9ef949f6737b953ad8761e3c51dcbf5",
-  "notes": "No changes yet: this checks that updates reach you."
+  "maxBuild": 134,
+  "file": "page-reader-5.js",
+  "sha256": "68b3214cb810bf38ef41fded22c528832261147decb29accd728fbb2267da809",
+  "notes": "Forms are no longer sent while a required check box or choice is left unanswered, and Check this form names them."
 }
