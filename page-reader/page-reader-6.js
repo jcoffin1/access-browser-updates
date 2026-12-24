@@ -436,8 +436,64 @@
     return fields.length === 1 || !!defaultButton(form);
   }
 
+  // A choice's group: its fieldset, a group or radio group, or a form builder's box around one field
+  // (Gravity Forms, WPForms, Formidable, Bootstrap).
+  const CHOICE_GROUP = 'fieldset, [role=group], [role=radiogroup], .gfield, .wpforms-field, .frm_form_field, .form-group';
+
+  // Whether a choice must be answered: marked so on it or on its group, or said so in the group's own
+  // words ("(Required)", a closing *), as WordPress forms often mark only the group's heading.
+  function choiceRequired(field) {
+    if (field.required || field.getAttribute('aria-required') === 'true') return true;
+    const group = field.closest(CHOICE_GROUP);
+    if (!group || group === field.form) return false;
+    if (group.getAttribute('aria-required') === 'true') return true;
+    if (/(^|\s)(gfield_contains_required|wpforms-field-required|frm_required_field|required)(\s|$)/i.test(group.className || '')) return true;
+    const heading = group.querySelector('legend, .gfield_label, .wpforms-field-label, .frm_primary_label');
+    const words = heading ? collapse(heading.textContent) : '';
+    // "Phone (not required)" and "(optional)" are the opposite.
+    if (/not required|\boptional\b/i.test(words)) return false;
+    return /\(required\)|\brequired\b|\*\s*$/i.test(words);
+  }
+
+  // What a choice's group is called: its legend or heading, else the choice's own name.
+  function choiceGroupName(field) {
+    const group = field.closest(CHOICE_GROUP);
+    const heading = group && group.querySelector('legend, .gfield_label, .wpforms-field-label, .frm_primary_label');
+    const said = heading ? collapse(textOf(heading)).replace(/\s*\(required\)\s*$/i, '').replace(/\s*\*\s*$/, '').replace(/\s*:\s*$/, '') : '';
+    return said || nameOf(field, false) || 'A choice';
+  }
+
+  // The required choices in [scope] not yet answered, one for each group: radio buttons with none chosen,
+  // check boxes with none checked, a drop-down left empty. [except]: the field being finished.
+  function unansweredChoices(scope, except) {
+    const seen = new Set();
+    const missing = [];
+    for (const field of scope.querySelectorAll('input[type=checkbox], input[type=radio], select')) {
+      if (field === except || field.disabled || !visible(field) && field.tagName === 'SELECT') continue;
+      // A question the form has hidden (Gravity Forms' conditional logic hides its whole box) is not
+      // asked: only the choice itself may be hidden, behind a label drawn in its place.
+      const shownBox = field.closest(CHOICE_GROUP) || field.parentElement || field;
+      if (!shownBox.getClientRects().length || getComputedStyle(shownBox).visibility === 'hidden') continue;
+      const type = (field.getAttribute('type') || '').toLowerCase();
+      const group = type === 'radio' && field.name ? 'radio:' + field.name : (field.closest(CHOICE_GROUP) || field);
+      if (seen.has(group)) continue;
+      seen.add(group);
+      if (!choiceRequired(field)) continue;
+      let answered;
+      if (field.tagName === 'SELECT') answered = !!String(field.value || '').trim();
+      else if (type === 'radio' && field.name) answered = Array.from(scope.querySelectorAll('input[type=radio]')).some((radio) => radio.name === field.name && radio.checked);
+      else {
+        const box = field.closest(CHOICE_GROUP);
+        answered = box ? Array.from(box.querySelectorAll('input[type=checkbox]')).some((other) => other.checked) : field.checked;
+      }
+      if (!answered) missing.push({ field, name: choiceGroupName(field), kind: field.tagName === 'SELECT' ? 'nothing chosen' : type === 'radio' ? 'nothing chosen' : 'nothing checked' });
+    }
+    return missing;
+  }
+
   // How many other boxes a person can type in, in [target]'s form, are still empty: only the required
-  // ones when the form marks any (a Middle name or Promo code box never holds a form back).
+  // ones when the form marks any (a Middle name or Promo code box never holds a form back); and the
+  // required choices not yet made (Gravity Forms' "This form is only for North American Customers").
   function emptyFieldsBeside(target) {
     const boxes = Array.from(target.form.elements).filter((field) => {
       if (field === target || field.disabled || field.readOnly) return false;
@@ -447,7 +503,8 @@
     });
     const required = (field) => field.required || field.getAttribute('aria-required') === 'true';
     const marked = boxes.some(required) || required(target);
-    return boxes.filter((field) => (!marked || required(field)) && !String(field.value || '').trim()).length;
+    return boxes.filter((field) => (!marked || required(field)) && !String(field.value || '').trim()).length +
+      unansweredChoices(target.form, target).length;
   }
 
   function defaultButton(form) {
@@ -1587,6 +1644,12 @@
       const problem = required && empty ? (type === 'checkbox' ? 'required, not checked' : type === 'radio' ? 'required, nothing chosen' : 'required, empty')
         : pageSays || field.validationMessage || 'marked as wrong';
       problems.push({ id: idOf(field), name, problem: required && empty && pageSays ? problem + ': ' + pageSays : problem });
+    }
+    // Required choices marked only on their group: named by the group, once each.
+    const listed = new Set(problems.map((problem) => problem.id));
+    for (const choice of unansweredChoices(document, null)) {
+      const id = idOf(choice.field);
+      if (!listed.has(id)) problems.push({ id, name: choice.name, problem: 'required, ' + choice.kind });
     }
     return JSON.stringify(problems);
   }

@@ -1,9 +1,9 @@
-MEUCIGk/g5ePxhg5M9fFJJBceJZNQrS/MTzbaWdLk7Tmk4w7AiEAiqMnK30KK1VkO85mO8RC7JiN1uANQmvIqf19/Nag4ik=
+MEQCIDZwudHfTd5gU1tZPdVLhiXtjy0VERWOdJyRuNR8g5W3AiBonKvmWfEvwXPGIkNVTVWt792HOyyFKUIEfOH+xtRW3w==
 {
-  "version": 5,
+  "version": 6,
   "minBuild": 129,
-  "maxBuild": 134,
-  "file": "page-reader-5.js",
-  "sha256": "68b3214cb810bf38ef41fded22c528832261147decb29accd728fbb2267da809",
-  "notes": "Forms are no longer sent while a required check box or choice is left unanswered, and Check this form names them."
+  "maxBuild": 139,
+  "file": "page-reader-6.js",
+  "sha256": "9c7fb60196a89c5c4b206f572653ff1bdb157d8da8ac908d1706a4aef6ae45d4",
+  "notes": "Forms no longer count hidden or optional questions as unanswered."
 }
