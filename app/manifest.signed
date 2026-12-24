@@ -1,9 +1,9 @@
-MEUCIQDWtU7cJxXZg06hEWAOYEaUZqWk+UajMQGs74xW2o+eeQIgIjftUrX8SgnoY4nzXcnQBiWssVaNKh47lRkc6o5b2Xc=
+MEUCIQDBBsNmU7kUvKPD6SnnprkqjaMtvVZfHTYRxG/ZZU6w3wIgK/XYQPLI30mE3kFibR9sUZ1vMtsXQ9Ao7RsmxMjElko=
 {
-  "versionCode": 139,
+  "versionCode": 142,
   "versionName": "2026.12.28",
-  "url": "https://github.com/jcoffin1/access-browser-updates/releases/download/app-139/access-browser-2026.12.28-build-139.apk",
-  "sha256": "cf3d82026d14c6393fc2f0e75aec96309a1dbb9f386120f5efb0d9cb63e65cd7",
-  "size": 33443615,
-  "notes": "Typing follows your BrailleSense's braille code everywhere, the address box and focus mode too. Access Browser now updates itself from Tools, Check for updates. Forms no longer count hidden or optional questions as unanswered."
+  "url": "https://github.com/jcoffin1/access-browser-updates/releases/download/app-142/access-browser-2026.12.28-build-142.apk",
+  "sha256": "00ec9d8e49e18d41e127c6653f871728c8ddbc9499919244e7edd2615d84db27",
+  "size": 33459999,
+  "notes": "Typing follows your BrailleSense's braille code everywhere, the address box and focus mode too. Access Browser now updates itself from Tools, Check for updates, and opens again by itself afterwards. Forms no longer count hidden or optional questions as unanswered."
 }
