@@ -1,9 +1,9 @@
-MEUCICkOrSvUJ6hhg72BGcPB1QoRg6QxUMhy/DuTKfUYVZ64AiEAnkieIglBWVK2HKQRetIuy5zFgESV1eudyIgWQIWUXp4=
+MEUCIQCVFxTjpnTtVbhkYFX5jK/nki3z/LGfNNT2IfAxING1hQIgXDxp90bxhENdXj6jjBy8H6r3qYkI8xS7y3kWRONQodU=
 {
-  "versionCode": 144,
+  "versionCode": 145,
   "versionName": "2026.12.28",
-  "url": "https://github.com/jcoffin1/access-browser-updates/releases/download/app-144/access-browser-2026.12.28-build-144.apk",
-  "sha256": "c4b0629a34ed56a5a990f4fbaee8fa1c899b537f183dacfc787df571ef71d3a1",
+  "url": "https://github.com/jcoffin1/access-browser-updates/releases/download/app-145/access-browser-2026.12.28-build-145.apk",
+  "sha256": "58bbc2615ddbffbe26f76b13f0e410c0656aef132ecbff1a59e6737a1e705919",
   "size": 33460031,
   "notes": "Typing follows your BrailleSense's braille code everywhere, the address box and focus mode too. Access Browser now updates itself from Tools, Check for updates, and can open again by itself afterwards. Forms no longer count hidden or optional questions as unanswered."
 }
