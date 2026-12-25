@@ -184,16 +184,24 @@
     const byRef = labelledBy(element);
     if (byRef) return byRef;
     const label = collapse(element.getAttribute('aria-label'));
+    const labels = element.labels && element.labels.length ? collapse(Array.from(element.labels).map(labelText).join(' ')) : '';
+    // An aria-label that is only the field's own code name ("items-0-doh", as a form library fills it
+    // in) gives way to the label the page shows: "For Sensors, how many days will your supply last?"
+    if (label && !(labels && codeName(label, element))) return label;
+    if (labels) return labels;
     if (label) return label;
-    if (element.labels && element.labels.length) {
-      const labels = collapse(Array.from(element.labels).map(labelText).join(' '));
-      if (labels) return labels;
-    }
     if (fromContent) {
       const content = textOf(element);
       if (content) return content;
     }
     return collapse(element.getAttribute('title') || element.getAttribute('placeholder') || element.getAttribute('alt') || '');
+  }
+
+  // Whether [name] is a field's code name, not words: its own id or name, or one word joined by
+  // dashes or underscores with a digit in it ("items-0-doh", "field_12").
+  function codeName(name, element) {
+    if (name === element.id || name === element.getAttribute('name')) return true;
+    return !/\s/.test(name) && /[-_]/.test(name) && /\d/.test(name);
   }
 
   // A label's own words: a drop-down or text area inside it (<label>Size <select>...) is left out, or
@@ -251,11 +259,62 @@
   }
 
   const UNNAMING_WORDS = new Set(['input', 'button', 'btn', 'checkbox', 'check', 'box', 'toggle', 'js', 'cdx', 'ui',
-    'mw', 'mf', 'list', 'icon', 'wrapper', 'container', 'el', 'id', 'control', 'field', 'trigger', 'link', 'item']);
+    'mw', 'mf', 'list', 'icon', 'wrapper', 'container', 'el', 'id', 'control', 'field', 'trigger', 'link', 'item',
+    'element', 'component', 'ripple', 'star', 'inserted', 'ng', 'sm', 'lg', 'md', 'xs', 'flex', 'mt', 'mb', 'ml', 'mr', 'px', 'py']);
+
+  // Classes a framework puts on every control (PrimeNG's p-element and p-component, Angular's
+  // ng-star-inserted): they name nothing, and "element, button" was all a PrimeNG button said.
+  const FRAMEWORK_CLASS = /^(p-(element|component|ripple|button|link|inputtext|inputwrapper.*)|ng-.*|mat-.*|mdc-.*|cdk-.*|ant-btn.*|el-button.*|btn(-.*)?|button)$/i;
+
+  // An icon-only button named from its icon (PrimeNG's pi-times, Font Awesome's fa-trash, Material's
+  // mi-add-circle-outline or a ligature such as "close"): what the icon stands for.
+  const ICON_NAMES = [
+    [['times', 'close', 'xmark', 'x', 'clear', 'cancel'], 'Close'], [['plus', 'add'], 'Add'], [['minus', 'remove', 'subtract'], 'Remove'],
+    [['pencil', 'edit', 'pen'], 'Edit'], [['trash', 'delete', 'bin'], 'Delete'], [['search', 'magnifying'], 'Search'],
+    [['angle-up', 'chevron-up', 'caret-up', 'arrow-up', 'expand-less'], 'Up'], [['angle-down', 'chevron-down', 'caret-down', 'arrow-down', 'expand-more'], 'Down'],
+    [['angle-left', 'chevron-left', 'caret-left', 'arrow-left', 'back'], 'Previous'], [['angle-right', 'chevron-right', 'caret-right', 'arrow-right', 'forward'], 'Next'],
+    [['bars', 'hamburger', 'menu'], 'Menu'], [['cog', 'gear', 'settings'], 'Settings'], [['info'], 'Information'],
+    [['question', 'help'], 'Help'], [['download'], 'Download'], [['upload'], 'Upload'], [['print'], 'Print'],
+    [['refresh', 'sync', 'redo'], 'Refresh'], [['copy'], 'Copy'], [['share'], 'Share'], [['filter'], 'Filter'],
+    [['calendar'], 'Calendar'], [['eye-slash', 'visibility-off'], 'Hide'], [['eye', 'visibility'], 'Show'],
+    [['ellipsis', 'more', 'kebab'], 'More options'], [['home'], 'Home'], [['user', 'account', 'person'], 'Account'],
+    [['bell', 'notifications'], 'Notifications'], [['check', 'done'], 'Done'], [['heart', 'favorite', 'favourite', 'star'], 'Favourite'],
+    [['play'], 'Play'], [['pause'], 'Pause'], [['send'], 'Send'],
+  ];
+
+  // An icon's word ("angle-up", "add-circle-outline") matched by whole parts: "add" is not "address".
+  function iconWord(word) {
+    const parts = word.split(/[-_]/);
+    const found = ICON_NAMES.find(([keys]) => keys.some((key) => key.includes('-') ? ('-' + word + '-').includes('-' + key + '-') : parts.includes(key)));
+    return found ? found[1] : '';
+  }
+  const ICON_CLASS = /^(pi|fa[srlbdk]?|fa-.*|bi|bi-.*|mi|mi-.*|material-icons.*|material-symbols.*|icon|icon-.*|.*-icon|glyphicon.*|ti-.*|las|lar|la-.*)$/;
+
+  function iconName(element) {
+    for (const icon of [element, ...element.querySelectorAll('i, span, svg, use')].slice(0, 8)) {
+      const words = [];
+      const classes = typeof icon.className === 'string' ? icon.className : (icon.getAttribute('class') || '');
+      for (const word of classes.split(/\s+/)) {
+        if (ICON_CLASS.test(word) || /^(pi|fa|bi|mi|la|ti|icon)-/.test(word)) words.push(word.replace(/^(pi|fa[srlbdk]?|bi|mi(-round|-outlined|-sharp)?|la|ti|icon)-/, ''));
+      }
+      if (icon.tagName && icon.tagName.toLowerCase() === 'use') words.push((icon.getAttribute('href') || icon.getAttribute('xlink:href') || '').replace(/^.*#/, ''));
+      // A ligature font draws the icon from its own text ("close", "add_circle").
+      if (/material-(icons|symbols)/.test(classes)) words.push(collapse(icon.textContent).replace(/_/g, '-'));
+      for (const word of words.map((w) => w.toLowerCase()).filter((w) => w && !ICON_CLASS.test(w))) {
+        const found = iconWord(word);
+        if (found) return found;
+      }
+    }
+    return '';
+  }
 
   function guessName(element) {
-    const className = typeof element.className === 'string' ? element.className.split(/\s+/)[0] : '';
-    const candidates = [element.id, element.getAttribute('name'), element.getAttribute('data-event-name'), className];
+    if (['BUTTON', 'A'].includes(element.tagName) || element.getAttribute('role') === 'button') {
+      const icon = iconName(element);
+      if (icon) return icon;
+    }
+    const classNames = typeof element.className === 'string' ? element.className.split(/\s+/).filter((word) => word && !FRAMEWORK_CLASS.test(word)) : [];
+    const candidates = [element.id, element.getAttribute('name'), element.getAttribute('data-event-name'), ...classNames.slice(0, 3)];
     for (const raw of candidates) {
       if (!raw || !/[a-z]{3}/i.test(raw)) continue;
       const words = raw.replace(/([a-z])([A-Z])/g, '$1 $2').split(/[^A-Za-z]+/)
@@ -436,8 +495,64 @@
     return fields.length === 1 || !!defaultButton(form);
   }
 
+  // A choice's group: its fieldset, a group or radio group, or a form builder's box around one field
+  // (Gravity Forms, WPForms, Formidable, Bootstrap).
+  const CHOICE_GROUP = 'fieldset, [role=group], [role=radiogroup], .gfield, .wpforms-field, .frm_form_field, .form-group';
+
+  // Whether a choice must be answered: marked so on it or on its group, or said so in the group's own
+  // words ("(Required)", a closing *), as WordPress forms often mark only the group's heading.
+  function choiceRequired(field) {
+    if (field.required || field.getAttribute('aria-required') === 'true') return true;
+    const group = field.closest(CHOICE_GROUP);
+    if (!group || group === field.form) return false;
+    if (group.getAttribute('aria-required') === 'true') return true;
+    if (/(^|\s)(gfield_contains_required|wpforms-field-required|frm_required_field|required)(\s|$)/i.test(group.className || '')) return true;
+    const heading = group.querySelector('legend, .gfield_label, .wpforms-field-label, .frm_primary_label');
+    const words = heading ? collapse(heading.textContent) : '';
+    // "Phone (not required)" and "(optional)" are the opposite.
+    if (/not required|\boptional\b/i.test(words)) return false;
+    return /\(required\)|\brequired\b|\*\s*$/i.test(words);
+  }
+
+  // What a choice's group is called: its legend or heading, else the choice's own name.
+  function choiceGroupName(field) {
+    const group = field.closest(CHOICE_GROUP);
+    const heading = group && group.querySelector('legend, .gfield_label, .wpforms-field-label, .frm_primary_label');
+    const said = heading ? collapse(textOf(heading)).replace(/\s*\(required\)\s*$/i, '').replace(/\s*\*\s*$/, '').replace(/\s*:\s*$/, '') : '';
+    return said || nameOf(field, false) || 'A choice';
+  }
+
+  // The required choices in [scope] not yet answered, one for each group: radio buttons with none chosen,
+  // check boxes with none checked, a drop-down left empty. [except]: the field being finished.
+  function unansweredChoices(scope, except) {
+    const seen = new Set();
+    const missing = [];
+    for (const field of scope.querySelectorAll('input[type=checkbox], input[type=radio], select')) {
+      if (field === except || field.disabled || !visible(field) && field.tagName === 'SELECT') continue;
+      // A question the form has hidden (Gravity Forms' conditional logic hides its whole box) is not
+      // asked: only the choice itself may be hidden, behind a label drawn in its place.
+      const shownBox = field.closest(CHOICE_GROUP) || field.parentElement || field;
+      if (!shownBox.getClientRects().length || getComputedStyle(shownBox).visibility === 'hidden') continue;
+      const type = (field.getAttribute('type') || '').toLowerCase();
+      const group = type === 'radio' && field.name ? 'radio:' + field.name : (field.closest(CHOICE_GROUP) || field);
+      if (seen.has(group)) continue;
+      seen.add(group);
+      if (!choiceRequired(field)) continue;
+      let answered;
+      if (field.tagName === 'SELECT') answered = !!String(field.value || '').trim();
+      else if (type === 'radio' && field.name) answered = Array.from(scope.querySelectorAll('input[type=radio]')).some((radio) => radio.name === field.name && radio.checked);
+      else {
+        const box = field.closest(CHOICE_GROUP);
+        answered = box ? Array.from(box.querySelectorAll('input[type=checkbox]')).some((other) => other.checked) : field.checked;
+      }
+      if (!answered) missing.push({ field, name: choiceGroupName(field), kind: field.tagName === 'SELECT' ? 'nothing chosen' : type === 'radio' ? 'nothing chosen' : 'nothing checked' });
+    }
+    return missing;
+  }
+
   // How many other boxes a person can type in, in [target]'s form, are still empty: only the required
-  // ones when the form marks any (a Middle name or Promo code box never holds a form back).
+  // ones when the form marks any (a Middle name or Promo code box never holds a form back); and the
+  // required choices not yet made (Gravity Forms' "This form is only for North American Customers").
   function emptyFieldsBeside(target) {
     const boxes = Array.from(target.form.elements).filter((field) => {
       if (field === target || field.disabled || field.readOnly) return false;
@@ -447,7 +562,8 @@
     });
     const required = (field) => field.required || field.getAttribute('aria-required') === 'true';
     const marked = boxes.some(required) || required(target);
-    return boxes.filter((field) => (!marked || required(field)) && !String(field.value || '').trim()).length;
+    return boxes.filter((field) => (!marked || required(field)) && !String(field.value || '').trim()).length +
+      unansweredChoices(target.form, target).length;
   }
 
   function defaultButton(form) {
@@ -1587,6 +1703,12 @@
       const problem = required && empty ? (type === 'checkbox' ? 'required, not checked' : type === 'radio' ? 'required, nothing chosen' : 'required, empty')
         : pageSays || field.validationMessage || 'marked as wrong';
       problems.push({ id: idOf(field), name, problem: required && empty && pageSays ? problem + ': ' + pageSays : problem });
+    }
+    // Required choices marked only on their group: named by the group, once each.
+    const listed = new Set(problems.map((problem) => problem.id));
+    for (const choice of unansweredChoices(document, null)) {
+      const id = idOf(choice.field);
+      if (!listed.has(id)) problems.push({ id, name: choice.name, problem: 'required, ' + choice.kind });
     }
     return JSON.stringify(problems);
   }

@@ -1,9 +1,9 @@
-MEQCIDZwudHfTd5gU1tZPdVLhiXtjy0VERWOdJyRuNR8g5W3AiBonKvmWfEvwXPGIkNVTVWt792HOyyFKUIEfOH+xtRW3w==
+MEQCIBfY2ZCzLpqfS1wOPNuxtHcuv0wHLC3uIWF06gnwdI9eAiBXhR65Xmi2aFNwtG69skBeTfz9JaM9EUzh8NTdYV11uQ==
 {
-  "version": 6,
+  "version": 7,
   "minBuild": 129,
-  "maxBuild": 139,
-  "file": "page-reader-6.js",
-  "sha256": "9c7fb60196a89c5c4b206f572653ff1bdb157d8da8ac908d1706a4aef6ae45d4",
-  "notes": "Forms no longer count hidden or optional questions as unanswered."
+  "maxBuild": 146,
+  "file": "page-reader-7.js",
+  "sha256": "43b7c567372c74aa9845887ab8aaaf95cca9beb9c55102abe5bf4f26b5b96da0",
+  "notes": "Buttons that show only an icon are named from it, such as Close or Add, and boxes read their real label instead of a code name."
 }
