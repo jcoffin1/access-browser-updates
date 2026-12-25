@@ -1,9 +1,9 @@
-MEUCIQCVFxTjpnTtVbhkYFX5jK/nki3z/LGfNNT2IfAxING1hQIgXDxp90bxhENdXj6jjBy8H6r3qYkI8xS7y3kWRONQodU=
+MEYCIQDH+agI6F9jTtsBqby3NzUFuYAxMdj2KJwzah4ppcU4DAIhANiL1A5wKwpiLR3zS7AIqEptEyn/QiGcbUVYk4FCX59j
 {
-  "versionCode": 145,
+  "versionCode": 146,
   "versionName": "2026.12.28",
-  "url": "https://github.com/jcoffin1/access-browser-updates/releases/download/app-145/access-browser-2026.12.28-build-145.apk",
-  "sha256": "58bbc2615ddbffbe26f76b13f0e410c0656aef132ecbff1a59e6737a1e705919",
+  "url": "https://github.com/jcoffin1/access-browser-updates/releases/download/app-146/access-browser-2026.12.28-build-146.apk",
+  "sha256": "7277bc9ddf2ceec198d69381ad388793fd6feae20b2dfe98723ecb9b369f50ae",
   "size": 33460031,
-  "notes": "Typing follows your BrailleSense's braille code everywhere, the address box and focus mode too. Access Browser now updates itself from Tools, Check for updates, and can open again by itself afterwards. Forms no longer count hidden or optional questions as unanswered."
+  "notes": "Bookmarks get a better name: the page's title or main heading instead of its web address. Add bookmark says you can type a new name, and tells you how to rename it later."
 }
